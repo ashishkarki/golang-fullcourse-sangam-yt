@@ -1,11 +1,12 @@
 package notes
 
 import (
+	"errors"
 	"net/http"
-	"time"
 
 	"github.com/gin-gonic/gin"
 	"go.mongodb.org/mongo-driver/bson/primitive"
+	"go.mongodb.org/mongo-driver/mongo"
 )
 
 type Handler struct {
@@ -19,26 +20,77 @@ func NewHandler(repo *Repository) *Handler {
 func (handler *Handler) CreateNote(ginCtx *gin.Context) {
 	var request CreateNoteRequest
 
+	// validate the request object
 	if err := ginCtx.ShouldBindJSON(&request); err != nil {
 		ginCtx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 
-	now := time.Now().UTC()
-
-	newNoteToCreate := Note{
-		ID:        primitive.NewObjectID(),
-		Title:     request.Title,
-		Content:   request.Content,
-		Pinned:    request.Pinned,
-		CreatedAt: now,
-		UpdatedAt: now,
-	}
-
-	newlyCreatedNote, err := handler.repo.CreateNote(ginCtx.Request.Context(), newNoteToCreate)
+	newlyCreatedNote, err := handler.repo.CreateNote(ginCtx.Request.Context(), request)
 	if err != nil {
 		ginCtx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
 	}
 
 	ginCtx.JSON(http.StatusCreated, newlyCreatedNote)
+}
+
+func (handler *Handler) ListNotes(ginCtx *gin.Context) {
+	notes, err := handler.repo.List(ginCtx.Request.Context())
+	if err != nil {
+		ginCtx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+
+	ginCtx.JSON(http.StatusOK, gin.H{"notes": notes})
+}
+
+func (handler *Handler) GetNoteByID(ginCtx *gin.Context) {
+	idStr := ginCtx.Param("id")
+	// covert 24-char hex string to mongo objectID
+	objectID, err := primitive.ObjectIDFromHex(idStr)
+	if err != nil {
+		ginCtx.JSON(http.StatusBadRequest, gin.H{"error": "Invalid ID!!"})
+		return
+	}
+
+	note, err := handler.repo.GetNote(ginCtx.Request.Context(), objectID)
+	if err != nil {
+		// if user gave non-existent ID then
+		if errors.Is(err, mongo.ErrNoDocuments) {
+			ginCtx.JSON(http.StatusNotFound, gin.H{"error": "Note not found for given ID"})
+			return
+		}
+
+		// other errors
+		ginCtx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+
+	ginCtx.JSON(http.StatusOK, gin.H{"note": note})
+}
+
+func (handler *Handler) UpdateNoteByID(ginCtx *gin.Context) {
+	idStr := ginCtx.Param("id")
+	objectID, err := primitive.ObjectIDFromHex(idStr)
+	if err != nil {
+		ginCtx.JSON(http.StatusBadRequest, gin.H{"error": "Invalid ID!!"})
+		return
+	}
+
+	var request UpdateNoteRequest
+
+	// validate the request object
+	if err := ginCtx.ShouldBindJSON(&request); err != nil {
+		ginCtx.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request object!!"})
+		return
+	}
+
+	updatedNote, err := handler.repo.UpdateNote(ginCtx.Request.Context(), objectID, request)
+	if err != nil {
+		ginCtx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+
+	ginCtx.JSON(http.StatusOK, updatedNote)
 }

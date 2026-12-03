@@ -19,7 +19,7 @@ func NewRouter(db *mongo.Database) *gin.Engine {
 		})
 	})
 
-	// this is like app.use('/notes', notesRouter) from expressJs
+	// this is like app.use('/notes', notesRouter) from Express.js
 	notes.RegisterRoutes(router, db)
 
 	return router
