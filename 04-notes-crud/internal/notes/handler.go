@@ -94,3 +94,25 @@ func (handler *Handler) UpdateNoteByID(ginCtx *gin.Context) {
 
 	ginCtx.JSON(http.StatusOK, updatedNote)
 }
+
+func (handler *Handler) DeleteNoteByID(ginCtx *gin.Context) {
+	idStr := ginCtx.Param("id")
+	objectID, err := primitive.ObjectIDFromHex(idStr)
+	if err != nil {
+		ginCtx.JSON(http.StatusBadRequest, gin.H{"error": "Invalid ID!!"})
+		return
+	}
+
+	isDeleted, err := handler.repo.DeleteNote(ginCtx.Request.Context(), objectID)
+	if err != nil {
+		ginCtx.JSON(http.StatusInternalServerError, gin.H{"error": "failed to delete note, with error: " + err.Error()})
+		return
+	}
+
+	if !isDeleted {
+		ginCtx.JSON(http.StatusNotFound, gin.H{"error": "Note not found for given ID"})
+		return
+	}
+
+	ginCtx.JSON(http.StatusOK, gin.H{"isDeleted": true})
+}
