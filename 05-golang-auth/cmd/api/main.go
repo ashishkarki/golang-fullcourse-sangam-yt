@@ -1,8 +1,10 @@
 package main
 
 import (
+	"context"
 	"errors"
 	"fmt"
+	"go-auth/internal/app"
 	"go-auth/internal/httpserver"
 	"log"
 	"net/http"
@@ -10,7 +12,22 @@ import (
 )
 
 func main() {
-	router := httpserver.NewRouter()
+	// get the root context first
+	rootCtx := context.Background()
+
+	theApp, err := app.New(rootCtx)
+	if err != nil {
+		log.Fatalf("Startup failed with %v", err)
+	}
+
+	// defer with closure
+	defer func() {
+		if err := theApp.Close(rootCtx); err != nil {
+			log.Fatalf("Close failed with %v", err)
+		}
+	}()
+
+	router := httpserver.NewRouter(theApp)
 
 	// std. go type that runs a http server
 	server := &http.Server{

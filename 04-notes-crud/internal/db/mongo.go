@@ -12,12 +12,12 @@ import (
 	"go.mongodb.org/mongo-driver/mongo/readpref"
 )
 
-func Connect(config config.Config) (*mongo.Client, *mongo.Database, error) {
+func Connect(cfg config.Config) (*mongo.Client, *mongo.Database, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 
 	defer cancel()
 
-	clientOptions := options.Client().ApplyURI(config.MongoURI)
+	clientOptions := options.Client().ApplyURI(cfg.MongoURI)
 
 	client, err := mongo.Connect(ctx, clientOptions)
 	if err != nil {
@@ -28,7 +28,7 @@ func Connect(config config.Config) (*mongo.Client, *mongo.Database, error) {
 		return nil, nil, fmt.Errorf("failed to ping database: %w", err)
 	}
 
-	return client, client.Database(config.MongoDB), err
+	return client, client.Database(cfg.MongoDB), err
 }
 
 func Disconnect(client *mongo.Client) error {

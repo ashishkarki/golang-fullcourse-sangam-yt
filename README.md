@@ -2,15 +2,15 @@
 
 A hands-on REST API project built while following **Sangam's GoLang Full Course 2026** on YouTube.
 
-The project focuses on learning backend development with Go, Gin and MongoDB by building a Notes CRUD application
+The project focuses on learning backend development with Go, Gin and MongoDBName by building a Notes CRUD application
 progressively.
 
 ## Tech Stack
 
 - **Language:** Go (Golang)
 - **Web Framework:** Gin
-- **Database:** MongoDB Atlas
-- **Database Driver:** MongoDB Go Driver
+- **Database:** MongoDBName Atlas
+- **Database Driver:** MongoDBName Go Driver
 - **Configuration:** Environment variables (`.env`)
 - **Live Reloading:** Air
 - **API Testing:** Postman
@@ -57,7 +57,7 @@ previous one.
 | Order | File                           | Responsibility                                         |
 |------:|--------------------------------|--------------------------------------------------------|
 |     1 | `internal/config/config.go`    | Load environment configuration                         |
-|     2 | `internal/db/mongo.go`         | Establish and manage MongoDB connections               |
+|     2 | `internal/db/mongo.go`         | Establish and manage MongoDBName connections           |
 |     3 | `internal/notes/model.go`      | Define data structures and request DTOs                |
 |     4 | `internal/notes/repository.go` | Implement database operations                          |
 |     5 | `internal/notes/handler.go`    | Handle HTTP requests and application logic             |
@@ -92,7 +92,7 @@ The project follows a simple layered architecture with separation of concerns.
            (notes/repository.go)
                     |
                     v
-              MongoDB Atlas
+              MongoDBName Atlas
 ```
 
 ### Layer Responsibilities
@@ -100,11 +100,11 @@ The project follows a simple layered architecture with separation of concerns.
 **1. Configuration (`config/`)**
 
 - Load environment variables.
-- Manage application configuration such as MongoDB URI and server port.
+- Manage application configuration such as MongoDBName URI and server port.
 
 **2. Database (`db/`)**
 
-- Establish MongoDB connections.
+- Establish MongoDBName connections.
 - Verify database connectivity using Ping.
 - Manage database disconnection and cleanup.
 
@@ -116,7 +116,7 @@ The project follows a simple layered architecture with separation of concerns.
 
 **4. Repository (`notes/repository.go`)**
 
-- Encapsulate MongoDB database operations.
+- Encapsulate MongoDBName database operations.
 - Implement CRUD functionality.
 - Keep database queries separate from HTTP handling.
 
@@ -163,8 +163,8 @@ The project follows a simple layered architecture with separation of concerns.
 - [x] Project structure established.
 - [x] Go modules initialised.
 - [x] Environment configuration implemented.
-- [x] MongoDB Atlas connection established.
-- [x] MongoDB connectivity verified using Ping.
+- [x] MongoDBName Atlas connection established.
+- [x] MongoDBName connectivity verified using Ping.
 - [x] Air installed for live reloading.
 - [x] Gin server initialised.
 - [x] `/ping` endpoint responds with `pong`.
@@ -186,7 +186,7 @@ The project follows a simple layered architecture with separation of concerns.
 - Defer and resource cleanup
 - Struct tags and reflection
 - JSON encoding and decoding
-- MongoDB ObjectID and BSON
+- MongoDBName ObjectID and BSON
 - Gin routing and request binding
 - Layered architecture and separation of concerns
 
